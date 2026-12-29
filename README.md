@@ -4,6 +4,30 @@ A small Go SOCKS5 client and TLS proxy server. The client encrypts its connectio
 to the server with TLS 1.3 and authenticates with `NETPROXY_PASSWORD`. The TLS
 certificate/private key and connection password are separate settings.
 
+## Python implementation
+
+The `python/` directory contains a compatible implementation requiring Python
+3.8 or later with TLS 1.3 support. It uses only the standard library. The Python
+and Go clients and servers can be used interchangeably.
+
+Use the certificate and password setup described below, then run:
+
+```sh
+python3 python/netproxy.py server --listen :8443 --cert server.crt --key server.key
+python3 python/netproxy.py client --server proxy.example.com:8443 --ca server.crt
+```
+
+Run the server and client on their respective machines. Their options and
+defaults match the Go commands below. Set `NETPROXY_PASSWORD` on both machines.
+
+Python's asyncio TLS streams do not support independently closing the write
+side. A connection that relies on TCP half-close to signal end of request
+while continuing to receive a response may therefore not work with the Python
+implementation.
+
+Run the Python tests with `python3 -m unittest discover -s python`. Integration
+tests require OpenSSL; interoperability tests also require Go.
+
 ## Build
 
 Requires Go 1.23 or later. No third-party Go modules are used.
